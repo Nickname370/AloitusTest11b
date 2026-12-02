@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --panel-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-red: #f87171;
+            --accent-yellow: #facc15;
+            --terminal-bg: #020617;
+            --terminal-text: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            
+            /* Asettaa 90% zoomin ja kompensoi korkeuden, jotta sivu täyttää ruudun */
+            zoom: 0.9;
+            height: 111.11vh; 
+            
+            overflow: hidden;
+        }
+
+
+        /* Yläpalkki - Tehtävät */
+        header {
+            background-color: #020617;
+            border-bottom: 2px solid var(--accent-blue);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .quest-box {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .quest-label {
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            display: block;
+        }
+
+        .progress-badge {
+            background: var(--panel-bg);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        /* Pääalue */
+        main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Vasen puoli: Työpöytä */
+        .lab-workspace {
+            flex: 2;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        /* Varasto */
+        .inventory-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 80px;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .element-btn {
+            background-color: var(--panel-bg);
+            color: var(--text-main);
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .element-btn:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .element-btn.selected {
+            border-color: var(--accent-yellow);
+            background-color: rgba(250, 204, 21, 0.15);
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.3);
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Laitteet */
+        .machines-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .machine-card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .machine-card h3 {
+            margin: 0 0 5px 0;
+            color: var(--accent-blue);
+        }
+
+        .machine-card p {
+            margin: 0 0 15px 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .slots {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+
+        .slot {
+            flex: 1;
+            height: 55px;
+            background-color: var(--bg-dark);
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .slot.filled {
+            border-style: solid;
+            border-color: var(--accent-blue);
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .tool-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            color: #000;
+        }
+
+        .action-btn:hover { opacity: 0.9; }
+        .btn-heat { background-color: #f97316; color: white; }
+        .btn-cool { background-color: #06b6d4; color: white; }
+        .btn-ion { background-color: #a855f7; color: white; }
+        .btn-synth { background-color: var(--accent-green); width: 100%; font-size: 1rem; }
+
+        /* Lokiviesti */
+        .log-box {
+            background-color: #020617;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Oikea puoli: Tietokone / Muistio */
+        .computer-panel {
+            flex: 1;
+            background-color: var(--terminal-bg);
+            border-left: 2px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-width: 300px;
+        }
+
+        .computer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--terminal-text);
+            font-family: monospace;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #14532d;
+            padding-bottom: 8px;
+        }
+
+        .computer-status {
+            font-size: 0.75rem;
+            background: #14532d;
+            color: #86efac;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        textarea {
+            flex: 1;
+            background-color: transparent;
+            border: 1px solid #14532d;
+            border-radius: 6px;
+            color: var(--terminal-text);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            padding: 12px;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        textarea::placeholder {
+            color: #166534;
+        }
+
+        .clear-notes-btn {
+            margin-top: 10px;
+            background: transparent;
+            border: 1px solid #166534;
+            color: #4ade80;
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .clear-notes-btn:hover {
+            background: #14532d;
+        }
+
+        /* Game Over & Voitto -ikkunat */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal {
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-red);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(248, 113, 113, 0.3);
+        }
+
+        .modal.win {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 30px rgba(74, 222, 128, 0.3);
+        }
+
+        .modal h2 {
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        .modal p {
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .restart-btn {
+            background: var(--accent-blue);
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="quest-box">
+            <span class="quest-label">Nykyinen tavoite</span>
+            <span id="quest-text">Ladataan tavoitetta...</span>
+        </div>
+        <div class="progress-badge" id="quest-progress">Taso 1 / 5</div>
+    </header>
+
+    <main>
+        <!-- Vasen puoli: Laboratorio -->
+        <div class="lab-workspace">
+            <div>
+                <div class="section-title">1. Alkuaineet ja yhdisteet (Valitse aine klikkaamalla)</div>
+                                <div class="inventory-grid" id="inventory"></div>
+            </div>
+
+            <div class="machines-container">
+                <div class="machine-card">
+                    <div>
+                        <h3>Aetherium-Oblivioniteräksellä vahvistettu superkvanttiydin-hiukkaskiihdytin</h3>
+                        <p>Muuta aineen olomuotoa työkaluilla. Varo ylikuormitusta!</p>
+                        <div class="slots">
+                            <div class="slot" id="proc-slot" onclick="placeInSlot('proc')">Klikkaa asettaaksesi aine</div>
+                        </div>
+                    </div>
+                    <div class="tool-buttons">
+                        <button class="action-btn btn-heat" onclick="processElement('heat')">🔥 Lämmitä</button>
+                        <button class="action-btn btn-cool" onclick="processElement('cool')">❄️ Kylmennä</button>
+                        <button class="action-btn btn-ion" onclick="processElement('ion')">⚡ Ionisoi</button>
+                    </div>
+                </div>
+
+                <div class="machine-card">
+                    <div>
+                        <h3>Kronoteräksellä ja kryo-oblivionilla eristetty tyhjiöplasma-molekyylisyntetisaattori</h3>
+                        <p>Yhdistä kaksi ainetta luodaksesi uusia metalleja ja seoksia.</p>
+                        <div class="slots">
+                            <div class="slot" id="synth-slot-1" onclick="placeInSlot('synth1')">Aine 1</div>
+                            <div class="slot" id="synth-slot-2" onclick="placeInSlot('synth2')">Aine 2</div>
+                        </div>
+                    </div>
+                    <button class="action-btn btn-synth" onclick="synthesize()">⚗️ Yhdistä aineet</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-title">Laboratorion loki</div>
+                <div class="log-box" id="log-box">Valmiina kokeisiin. Valitse alkuaine varastosta aloittaaksesi.</div>
+            </div>
+        </div>
+
+        <div class="computer-panel">
+            <div class="computer-header">
+                <span>> LAB_TERMINAL_v2.4</span>
+                <span class="computer-status">MUISTI SUOJATTU</span>
+            </div>
+            <textarea id="notes" placeholder="Kirjoita havaintosi tähän...&#10;&#10;Esim:&#10;- Aetherium + Kylmä = ?&#10;- Älä sekoita...&#10;&#10;(Nämä muistiinpanot säilyvät vaikka kuolisit!)"></textarea>
+            <button class="clear-notes-btn" onclick="clearNotes()">[ Tyhjennä muisti ]</button>
+        </div>
+    </main>
+
+    <div class="overlay" id="overlay">
+        <div class="modal" id="modal-box">
+            <h2 id="modal-title">Koe epäonnistui!</h2>
+            <p id="modal-desc">Syy...</p>
+            <button class="restart-btn" onclick="restartGame()">Aloita alusta (Muistiinpanot säilyvät)</button>
+        </div>
+    </div>
+
+    <script>
+        // --- PELIN DATA ---
+        const allItems = {
+            'aetherium': { name: 'Aetherium', color: '#38bdf8' },
+            'oblivioni': { name: 'Oblivioni', color: '#a855f7' },
+            'kronium': { name: 'Kronium', color: '#eab308' },
+			'aetherium-oblivioni': { name: 'Aetherium-Oblivioni teräs', color: '#4f4a3a' },
+            'plasma_aether': { name: 'Plasma-Aether', color: '#fb923c' },
+            'kryo_oblivioni': { name: 'Kryo-Oblivioni', color: '#22d3ee' },
+            'varattu_kronium': { name: 'Varattu Kronium', color: '#fde047' },
+            'aether_teräs': { name: 'Aether-teräs', color: '#94a3b8' },
+            'tyhjiömetalli': { name: 'Tyhjiömetalli', color: '#6366f1' },
+            'aikakristalli': { name: 'Aikakristalli', color: '#f472b6' },
+            'kronoteräs': { name: 'Kronoteräs', color: '#10b981' },
+            'ikuisuusydin': { name: 'Ikuisuusydin', color: '#ffffff' }
+        };
+
+        // Käsittelyreseptit: [aine]_[työkalu]
+        const processRecipes = {
+            'aetherium_heat': { result: 'plasma_aether', msg: 'Aetherium kaasuuntui hehkuvaksi Plasma-Aetheriksi!' },
+            'aetherium_cool': { fail: 'freeze_boom', title: 'RÄJÄHDYS!', desc: 'Aetherium kiteytyi liian nopeasti ja räjäytti jäähdytysyksikön palasiksi!' },
+            'aetherium_ion': { fail: 'shock', title: 'SÄHKÖISKU!', desc: 'Aetherium johti korkeajännitteen suoraan ohjauspaneeliin. Sait kuolettavan sähköiskun!' },
+
+            'oblivioni_cool': { result: 'kryo_oblivioni', msg: 'Oblivioni tiivistyi superkylmäksi Kryo-Oblivioniksi!' },
+            'oblivioni_heat': { fail: 'fire', title: 'TULIPALO!', desc: 'Oblivioni syttyi kuumentuessaan sammumattomaan violettiin liekkiin, joka nielaisi laboratorion!' },
+            'oblivioni_ion': { fail: 'explosion', title: 'RÄJÄHDYS!', desc: 'Oblivionin ionisointi loi epävakaan mustan aukon miniatyyrikoossa. Laboratorio romahti!' },
+
+            'kronium_ion': { result: 'varattu_kronium', msg: 'Kronium varautui sähkömagneettisesti!' },
+            'kronium_heat': { fail: 'explosion', title: 'RÄJÄHDYS!', desc: 'Kuumennettu Kronium ylikuormittui ja räjähti voimalla!' },
+            'kronium_cool': { fail: 'shock', title: 'SÄHKÖISKU!', desc: 'Jäähtynyt Kronium purki staattisen varauksensa suoraan kehoosi!' }
+        };
+
+        // Yhdistämisreseptit (järjestyksellä ei väliä, lajitellaan aakkosjärjestykseen)
+        const synthRecipes = {
+            'aetherium+kronium': { result: 'aether_teräs', msg: 'Syntyi kestävää Aether-terästä!' },
+			'aetherium+oblivioni': { result: 'aetherium-oblivioni', msg: 'Syntyi Aetherium-Oblivini teräs!' },
+            'kryo_oblivioni+plasma_aether': { result: 'tyhjiömetalli', msg: 'Äärimmäisten lämpötilojen yhdistelmä loi raskasta Tyhjiömetallia!' },
+            'plasma_aether+varattu_kronium': { result: 'aikakristalli', msg: 'Energia sitoutui kiinteäksi Aikakristalliksi!' },
+            'aether_teräs+tyhjiömetalli': { result: 'kronoteräs', msg: 'Metallit fuusioituivat huippukestäväksi Kronoteräkseksi!' },
+            'aikakristalli+kronoteräs': { result: 'ikuisuusydin', msg: 'Mestariteos on valmis: loistava Ikuisuusydin!' },
+
+            // Vaaralliset yhdistelmät
+            'kronium+oblivioni': { fail: 'fire', title: 'TULIPALO!', desc: 'Kroniumin ja Oblivionin kitka sytytti koko syntetisaattorin ilmiliekkeihin!' },
+            'kronium+varattu_kronium': { fail: 'shock', title: 'SÄHKÖISKU!', desc: 'Kahden Kronium-muodon oikosulku lähetti tappavan virtapiikin lattian läpi!' },
+            'plasma_aether+oblivioni': { fail: 'fire', title: 'TULIPALO!', desc: 'Kuuma plasma sytytti raa\'an Oblivionin räjähdysmäiseen tulipaloon!' }
+        };
+
+        // Tehtävät järjestyksessä
+        const quests = [
+            { target: 'aether_teräs', text: 'Valmista kestävää Aether-terästä.' },
+            { target: 'tyhjiömetalli', text: 'Luo eksoottista Tyhjiömetallia.' },
+            { target: 'aikakristalli', text: 'Syntetisoi vakaa Aikakristalli.' },
+            { target: 'kronoteräs', text: 'Yhdistä kaksi edistynyttä metallia Kronoteräkseksi.' },
+            { target: 'ikuisuusydin', text: 'Loppukoe: Valmista myyttinen Ikuisuusydin!' }
+        ];
+
+        // --- PELIN TILA ---
+        let inventory = [];
+        let selectedElement = null;
+        let slots = { proc: null, synth1: null, synth2: null };
+        let currentQuestIndex = 0;
+
+        // --- ALUSTUS ---
+        function init() {
+            const savedNotes = localStorage.getItem('kvanttilab_notes');
+            if (savedNotes) {
+                document.getElementById('notes').value = savedNotes;
+            }
+
+            document.getElementById('notes').addEventListener('input', (e) => {
+                localStorage.setItem('kvanttilab_notes', e.target.value);
+            });
+
+            restartGame();
+        }
+
+        function restartGame() {
+            inventory = ['aetherium', 'oblivioni', 'kronium'];
+            selectedElement = null;
+            slots = { proc: null, synth1: null, synth2: null };
+            currentQuestIndex = 0;
+
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('modal-box').classList.remove('win');
+            log('Laboratorio nollattu. Perusalkuaineet valmiina.');
+            updateUI();
+        }
+
+        // --- KÄYTTÖLIITTYMÄN PÄIVITYS ---
+        function updateUI() {
+            const quest = quests[currentQuestIndex];
+            document.getElementById('quest-text').textContent = quest ? quest.text : 'Kaikki kokeet suoritettu!';
+            document.getElementById('quest-progress').textContent = `Taso ${Math.min(currentQuestIndex + 1, quests.length)} / ${quests.length}`;
+
+            const invDiv = document.getElementById('inventory');
+            invDiv.innerHTML = '';
+            inventory.forEach(itemId => {
+                const item = allItems[itemId];
+                const btn = document.createElement('button');
+                btn.className = 'element-btn' + (selectedElement === itemId ? ' selected' : '');
+                btn.innerHTML = `<span class="dot" style="background:${item.color}"></span> ${item.name}`;
+                btn.onclick = () => selectElement(itemId);
+                invDiv.appendChild(btn);
+            });
+
+            updateSlotUI('proc-slot', slots.proc, 'Klikkaa asettaaksesi aine');
+            updateSlotUI('synth-slot-1', slots.synth1, 'Aine 1');
+            updateSlotUI('synth-slot-2', slots.synth2, 'Aine 2');
+        }
+
+        function updateSlotUI(elementId, itemId, placeholder) {
+            const el = document.getElementById(elementId);
+            if (itemId) {
+                const item = allItems[itemId];
+                el.innerHTML = `<span class="dot" style="background:${item.color}; margin-right:6px;"></span> ${item.name}`;
+                el.classList.add('filled');
+            } else {
+                el.textContent = placeholder;
+                el.classList.remove('filled');
+            }
+        }
+
+        function log(message, isError = false) {
+            const logBox = document.getElementById('log-box');
+            logBox.textContent = `> ${message}`;
+            logBox.style.color = isError ? 'var(--accent-red)' : 'var(--accent-green)';
+        }
+
+        // --- PELIMEKANIIKAT ---
+        function selectElement(itemId) {
+            selectedElement = (selectedElement === itemId) ? null : itemId;
+            updateUI();
+        }
+
+        function placeInSlot(slotName) {
+            if (selectedElement) {
+                slots[slotName] = selectedElement;
+                selectedElement = null;
+                updateUI();
+            } else if (slots[slotName]) {
+                slots[slotName] = null;
+                updateUI();
+            }
+        }
+
+        function processElement(tool) {
+            const item = slots.proc;
+            if (!item) {
+                log('Aseta ensin aine käsittelyasemalle!', true);
+                return;
+            }
+
+            const key = `${item}_${tool}`;
+            const outcome = processRecipes[key];
+
+            slots.proc = null;
+
+            if (!outcome) {
+                log('Työkalu ei vaikuttanut tähän aineeseen millään tavalla.');
+                updateUI();
+                return;
+            }
+
+            if (outcome.fail) {
+                triggerGameOver(outcome.title, outcome.desc);
+                return;
+            }
+
+            addItem(outcome.result);
+            log(outcome.msg);
+            updateUI();
+        }
+
+        function synthesize() {
+            const item1 = slots.synth1;
+            const item2 = slots.synth2;
+
+            if (!item1 || !item2) {
+                log('Syntetisaattori vaatii kaksi ainetta!', true);
+                return;
+            }
+
+            const pair = [item1, item2].sort().join('+');
+            const outcome = synthRecipes[pair];
+
+            slots.synth1 = null;
+            slots.synth2 = null;
+
+            if (!outcome) {
+                const hazards = [
+                    { title: 'RÄJÄHDYS!', desc: 'Tuntematon reaktio sai aineet räjähtämään syntetisaattorin sisällä!' },
+                    { title: 'TULIPALO!', desc: 'Aineet syttyivät arvaamattomaan kemialliseen paloon!' },
+                    { title: 'SÄHKÖISKU!', desc: 'Epävakaa seos purki valtavan sähkövarauksen laitteiston läpi!' }
+                ];
+                const randomHazard = hazards[Math.floor(Math.random() * hazards.length)];
+                triggerGameOver(randomHazard.title, randomHazard.desc);
+                return;
+            }
+
+            if (outcome.fail) {
+                triggerGameOver(outcome.title, outcome.desc);
+                return;
+            }
+
+            addItem(outcome.result);
+            log(outcome.msg);
+            updateUI();
+        }
+
+        function addItem(itemId) {
+            if (!inventory.includes(itemId)) {
+                inventory.push(itemId);
+            }
+            checkQuest(itemId);
+        }
+
+        function checkQuest(createdItemId) {
+            const currentQuest = quests[currentQuestIndex];
+            if (currentQuest && currentQuest.target === createdItemId) {
+                currentQuestIndex++;
+                if (currentQuestIndex >= quests.length) {
+                    triggerWin();
+                } else {
+                    setTimeout(() => {
+                        log(`TAVOITE SUORITETTU! Uusi tavoite päivitetty yläpalkkiin.`);
+                    }, 100);
+                }
+            }
+        }
+
+        function triggerGameOver(title, desc) {
+            const modal = document.getElementById('modal-box');
+            modal.classList.remove('win');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-title').style.color = 'var(--accent-red)';
+            document.getElementById('modal-desc').textContent = desc;
+            document.getElementById('overlay').style.display = 'flex';
+        }
+
+        function triggerWin() {
+            const modal = document.getElementById('modal-box');
+            modal.classList.add('win');
+            document.getElementById('modal-title').textContent = 'Koesarja läpäisty!';
+            document.getElementById('modal-title').style.color = 'var(--accent-green)';
+            document.getElementById('modal-desc').textContent = 'Onnistuit luomaan Ikuisuusytimen räjäyttämättä laboratoriota. Olet todellinen kvanttialkemisti!';
+            document.getElementById('overlay').style.display = 'flex';
+        }
+
+        function clearNotes() {
+            if (confirm('Haluatko varmasti tyhjentää tietokoneen muistiinpanot?')) {
+                document.getElementById('notes').value = '';
+                localStorage.removeItem('kvanttilab_notes');
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
